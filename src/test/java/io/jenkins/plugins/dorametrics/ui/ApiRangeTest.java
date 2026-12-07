@@ -54,6 +54,14 @@ class ApiRangeTest {
     }
 
     @Test
+    void pipelineRankingsGiveTheirPeriodLikeTheOtherEndpoints() throws Exception {
+        store.insertBuild("app", 1, at("2026-03-10T10:00:00Z"), 1000, "SUCCESS", "SCM", "main");
+
+        JSONObject pipelines = get("dora-api/pipelines?from=2026-03-10&to=2026-03-11&tz=UTC");
+        assertEquals(2, pipelines.getInt("period_days"));
+    }
+
+    @Test
     void everyDayOfTheRangeHasAPoint() throws Exception {
         store.insertBuild("app", 1, at("2026-03-10T10:00:00Z"), 1000, "SUCCESS", "SCM", "main");
         store.insertBuild("app", 2, at("2026-03-13T10:00:00Z"), 1000, "SUCCESS", "SCM", "main");
