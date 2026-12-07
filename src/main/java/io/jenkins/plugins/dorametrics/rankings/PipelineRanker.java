@@ -52,6 +52,7 @@ public class PipelineRanker {
         List<MetricsStore.JobStats> stats = store.getJobStats(fromMs, toMs, limit, "failure_rate DESC", excludedJobs);
         List<RankedPipeline> ranked = new ArrayList<>();
         for (MetricsStore.JobStats s : stats) {
+            if (s.failureCount == 0) continue; // never failed, so it is not "most failing"
             double failureRate = s.buildCount > 0 ? (double) s.failureCount / s.buildCount * 100 : 0;
             ranked.add(new RankedPipeline(s.jobName, failureRate,
                     String.format(Locale.ROOT, "%.1f%%", failureRate), s.buildCount));

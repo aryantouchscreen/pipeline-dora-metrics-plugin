@@ -79,6 +79,15 @@ class RankingFixesTest {
     }
 
     @Test
+    void mostFailingLeavesOutPipelinesThatNeverFailed() {
+        store.insertBuild("green", 1, now - 60_000L, 1000, "SUCCESS", "SCM", "main");
+        store.insertBuild("green", 2, now - 30_000L, 1000, "SUCCESS", "SCM", "main");
+        store.insertBuild("broken", 1, now - 60_000L, 1000, "FAILURE", "SCM", "main");
+
+        assertEquals(List.of("broken"), names(ranker().mostFailingPipelines(now - DAY, now, 10)));
+    }
+
+    @Test
     void historyOfDeletedJobsDoesNotTakeRankingSlots() throws Exception {
         DoraGlobalConfiguration.get().setDashboardTopN(2);
         j.createFreeStyleProject("a");
